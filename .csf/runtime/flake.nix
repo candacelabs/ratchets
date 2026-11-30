@@ -52,6 +52,10 @@
         name = "ratchets-csf-runtime";
         paths = [ rust pkgs.cargo-nextest pkgs.pkg-config beads ratchets ];
         pathsToLink = [ "/bin" ];
+        # The CSF Git shim delegates temporary test repositories to real-git.
+        postBuild = ''
+          ln -s "${pkgs.gitMinimal}/bin/git" "$out/bin/real-git"
+        '';
       };
     };
 }
