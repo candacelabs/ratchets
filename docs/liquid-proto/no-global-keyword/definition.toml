@@ -1,0 +1,26 @@
+schema_version = 1
+rule_id = "no-global-keyword"
+
+[probe]
+conjecture = "In a Python syntax tree, the checker reports each global_statement node and no other node."
+positive_example = "def update():\n    global state\n"
+negative_example = "text = 'global state'\n# global state\n"
+
+[lean]
+statement = "docs/liquid-proto/no-global-keyword/Statement.lean"
+declaration = "LiquidProto.noGlobalKeywordConjecture"
+
+[rendition]
+artifact = "docs/liquid-proto/no-global-keyword/rendition.md"
+
+[proof]
+status = "no-evidence"
+reason = "Lean was not executable in the sandbox. No kernel result was observed."
+
+[checker]
+engine = "tree-sitter-ast"
+rule_input = "builtin-ratchets/python/ast/no-global-keyword.toml"
+
+[rrsi]
+status = "pending"
+reason = "No regular RRSI practice or exam campaign receipts are available for this rule."
