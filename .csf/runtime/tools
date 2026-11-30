@@ -1,0 +1,10 @@
+br
+cargo
+cargo-clippy
+cargo-fmt
+cargo-nextest
+clippy-driver
+pkg-config
+ratchets
+rustc
+rustfmt
