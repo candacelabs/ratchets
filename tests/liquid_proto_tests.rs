@@ -1,19 +1,18 @@
 #![forbid(unsafe_code)]
 #![cfg(feature = "lang-python")]
 
-#[path = "../docs/liquid-proto/no-global-keyword/checker.rs"]
-mod generated;
-
-use ratchets::rules::{ExecutionContext, Rule, load_builtin_ast_rules};
+use ratchets::rules::{AstRule, ExecutionContext, Rule, load_builtin_ast_rules};
 use std::path::Path;
 
 #[test]
 fn generated_checker_matches_legacy_rule() -> Result<(), Box<dyn std::error::Error>> {
-    let checker = generated::checker()?;
-    let legacy = load_builtin_ast_rules()?
+    let legacy = AstRule::from_toml(include_str!(
+        "../docs/liquid-proto/no-global-keyword/legacy.toml"
+    ))?;
+    let checker = load_builtin_ast_rules()?
         .into_iter()
         .find(|(id, _)| id.as_str() == "no-global-keyword")
-        .ok_or("missing embedded legacy rule")?
+        .ok_or("missing generated built-in rule")?
         .1;
 
     assert_eq!(checker.id(), legacy.id());

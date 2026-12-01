@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "In a Python syntax tree, the checker reports each global_statement node and no other node.",
+    "positiveExample": "def update():\n    global state\n",
+    "negativeExample": "text = 'global state'\n# global state\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-global-keyword/Statement.lean",
+    "declaration": "LiquidProto.noGlobalKeywordConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-global-keyword/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof result was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-global-keyword",
+      "description": "Avoid using the 'global' keyword. Pass state explicitly through function parameters",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(global_statement) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice or exam campaign receipts are available for this rule."
+    }
+  }
+}

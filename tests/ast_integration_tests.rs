@@ -818,23 +818,32 @@ def clean_code():
     }
 
     // Tests for no-global-keyword rule
-    #[test]
-    fn test_no_global_keyword_rule_loads() {
-        let rule = load_builtin_rule("python", "no-global-keyword");
-        assert_eq!(rule.id().as_str(), "no-global-keyword");
-        assert_eq!(rule.languages(), &[Language::Python]);
+    fn load_global_keyword_rule() -> Result<Box<dyn Rule>, Box<dyn std::error::Error>> {
+        ratchets::rules::load_builtin_ast_rules()?
+            .into_iter()
+            .find_map(|(id, rule)| (id.as_str() == "no-global-keyword").then_some(rule))
+            .ok_or_else(|| "missing generated built-in rule".into())
     }
 
     #[test]
-    fn test_no_global_keyword_finds_violations() {
-        let rule = load_builtin_rule("python", "no-global-keyword");
+    fn test_no_global_keyword_rule_loads() -> Result<(), Box<dyn std::error::Error>> {
+        let rule = load_global_keyword_rule()?;
+        assert_eq!(rule.id().as_str(), "no-global-keyword");
+        assert_eq!(rule.languages(), &[Language::Python]);
+        Ok(())
+    }
+
+    #[test]
+    fn test_no_global_keyword_finds_violations() -> Result<(), Box<dyn std::error::Error>> {
+        let rule = load_global_keyword_rule()?;
         let content = read_fixture("python_control_flow.py");
 
-        let parser_cache = ParserCache::new();
-        let mut parser = parser_cache.get_parser(Language::Python).unwrap();
-        let tree = parser.parse(&content, None).unwrap();
-
-        let violations = rule.execute_with_tree(&tree, &content, Path::new("test.py"), None);
+        let violations = rule.execute(&ratchets::rules::ExecutionContext {
+            file_path: Path::new("test.py"),
+            content: &content,
+            ast: None,
+            region_resolver: None,
+        });
 
         // Should find 3 global statements
         assert_eq!(
@@ -849,6 +858,7 @@ def clean_code():
         assert!(lines.contains(&25), "Should find violation on line 25");
         assert!(lines.contains(&29), "Should find violation on line 29");
         assert!(lines.contains(&35), "Should find violation on line 35");
+        Ok(())
     }
 
     // Tests for no-bare-print rule

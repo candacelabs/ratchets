@@ -11,6 +11,10 @@ use crate::error::RuleError;
 use crate::rules::{AstRule, RegexRule, Rule};
 use crate::types::RuleId;
 
+#[cfg(feature = "lang-python")]
+#[path = "../../docs/liquid-proto/no-global-keyword/checker.rs"]
+mod no_global_keyword;
+
 /// Type alias for a list of rules with their IDs
 type RuleList = Vec<(RuleId, Box<dyn Rule>)>;
 
@@ -287,10 +291,7 @@ const BUILTIN_AST_PYTHON_RULES: &[(&str, &str)] = &[
         "no-while-true",
         include_str!("../../builtin-ratchets/python/ast/no-while-true.toml"),
     ),
-    (
-        "no-global-keyword",
-        include_str!("../../builtin-ratchets/python/ast/no-global-keyword.toml"),
-    ),
+    ("no-global-keyword", no_global_keyword::RULE),
     (
         "no-bare-print",
         include_str!("../../builtin-ratchets/python/ast/no-bare-print.toml"),

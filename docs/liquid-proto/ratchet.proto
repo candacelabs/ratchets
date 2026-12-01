@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package ratchets.liquid.v1;
+
+import "liquidproto/v1/refinement.proto";
+
+option go_package = "github.com/imbue-ai/ratchets/liquid/v1;liquidv1";
+
+message RatchetDefinition {
+  uint32 schema_version = 1 [(candace.liquid.v1.field) = {expr: "this == 1"}];
+  Probe probe = 2 [(candace.liquid.v1.field) = {recurse: true}];
+  LeanStatement lean = 3 [(candace.liquid.v1.field) = {recurse: true}];
+  Rendition rendition = 4 [(candace.liquid.v1.field) = {recurse: true}];
+  Proof proof = 5;
+  Checker checker = 6 [(candace.liquid.v1.field) = {recurse: true}];
+  RrsiCampaign rrsi = 7;
+}
+
+message Probe {
+  string conjecture = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string positive_example = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string negative_example = 3 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message LeanStatement {
+  string statement = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string declaration = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message Rendition {
+  string artifact = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message Proof {
+  oneof state {
+    NoEvidence no_evidence = 1;
+    CheckedProof checked = 2;
+  }
+}
+
+message NoEvidence {
+  string reason = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message CheckedProof {
+  string lean_version = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string command = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string declaration = 3 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string statement_sha256 = 4 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+  string artifact = 5 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string artifact_sha256 = 6 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+  string transcript = 7 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string transcript_sha256 = 8 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+}
+
+message Checker {
+  string engine = 1 [(candace.liquid.v1.field) = {expr: "matches(this, `^tree-sitter-ast$`)"}];
+  RuleMetadata rule = 2 [(candace.liquid.v1.field) = {recurse: true}];
+  AstMatcher matcher = 3 [(candace.liquid.v1.field) = {recurse: true}];
+}
+
+message RuleMetadata {
+  string id = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string description = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string severity = 3 [(candace.liquid.v1.field) = {expr: "matches(this, `^(error|warning|info)$`)"}];
+}
+
+message AstMatcher {
+  string language = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string query = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message RrsiCampaign {
+  oneof state {
+    PendingCampaign pending = 1;
+    ObservedCampaign observed = 2;
+  }
+}
+
+message PendingCampaign {
+  string reason = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+}
+
+message ObservedCampaign {
+  string campaign_id = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string checker_sha256 = 2 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+  string practice_receipt = 3 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string practice_receipt_sha256 = 4 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+  string exam_receipt = 5 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  string exam_receipt_sha256 = 6 [(candace.liquid.v1.field) = {expr: "matches(this, `^[0-9a-f]{64}$`)"}];
+}

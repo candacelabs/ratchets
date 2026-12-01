@@ -209,6 +209,7 @@ ratchets check || exit 1
 
 - [DESIGN.md](DESIGN.md) — Design specification and rationale
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Implementation architecture
+- [Liquid Proto scaffold](docs/liquid-proto/README.md) — Schema, generated checker, and rule inventory
 
 ## Further Reading
 
