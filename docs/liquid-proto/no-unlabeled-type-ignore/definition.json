@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The Python regex checker reports each literal # type: ignore that is not immediately followed by an opening bracket.",
+    "positiveExample": "value = f() # type: ignore\n",
+    "negativeExample": "value = f() # type: ignore[assignment]\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-unlabeled-type-ignore/Statement.lean",
+    "declaration": "LiquidProto.noUnlabeledTypeIgnoreConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-unlabeled-type-ignore/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof result was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-unlabeled-type-ignore",
+      "description": "# type: ignore must include an error label like [return-value]; bare suppression is too broad",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "# type: ignore(?!\\[)",
+      "languages": {
+        "values": ["python"]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice or exam campaign receipts are available for this rule."
+    }
+  }
+}

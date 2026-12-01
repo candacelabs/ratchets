@@ -8,8 +8,8 @@
 
 use crate::config::sets::RatchetSet;
 use crate::error::RuleError;
-use crate::rules::{AstRule, RegexRule, Rule};
-use crate::types::RuleId;
+use crate::rules::{AstRule, RegexRule, Rule, RuleContext};
+use crate::types::{GlobPattern, RuleId};
 
 #[cfg(feature = "lang-python")]
 #[path = "../../docs/liquid-proto/no-global-keyword/checker.rs"]
@@ -430,29 +430,8 @@ fn extend_ast_rules(
 /// - A rule definition is invalid
 /// - A tree-sitter query is invalid
 pub fn load_builtin_ast_rules() -> Result<RuleList, RuleError> {
-    use crate::rules::RuleContext;
-    use crate::types::GlobPattern;
-    use std::collections::HashMap;
-
     let mut rules = Vec::new();
-
-    // Create a default pattern context for builtin rules
-    let mut patterns = HashMap::new();
-
-    // Define python_tests pattern for Python AST rules
-    #[cfg(feature = "lang-python")]
-    {
-        patterns.insert(
-            "python_tests".to_string(),
-            vec![
-                GlobPattern::new("**/test_*.py".to_string()),
-                GlobPattern::new("**/*_test.py".to_string()),
-                GlobPattern::new("**/tests/**".to_string()),
-            ],
-        );
-    }
-
-    let rule_context = RuleContext { patterns };
+    let rule_context = builtin_ast_rule_context();
 
     #[cfg(feature = "lang-rust")]
     extend_ast_rules(
@@ -479,6 +458,21 @@ pub fn load_builtin_ast_rules() -> Result<RuleList, RuleError> {
     )?;
 
     Ok(rules)
+}
+
+/// Pattern references available to built-in AST rules.
+pub fn builtin_ast_rule_context() -> RuleContext {
+    RuleContext {
+        patterns: [(
+            "python_tests".to_string(),
+            vec![
+                GlobPattern::new("**/test_*.py".to_string()),
+                GlobPattern::new("**/*_test.py".to_string()),
+                GlobPattern::new("**/tests/**".to_string()),
+            ],
+        )]
+        .into(),
+    }
 }
 
 /// Parse `source` as embedded ratchet-sets and append them to `sets`. `label`

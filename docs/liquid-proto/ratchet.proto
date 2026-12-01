@@ -20,6 +20,7 @@ message Probe {
   string conjecture = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
   string positive_example = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
   string negative_example = 3 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  optional string file_path = 4;
 }
 
 message LeanStatement {
@@ -54,9 +55,12 @@ message CheckedProof {
 }
 
 message Checker {
-  string engine = 1 [(candace.liquid.v1.field) = {expr: "matches(this, `^tree-sitter-ast$`)"}];
+  string engine = 1 [(candace.liquid.v1.field) = {expr: "matches(this, `^(tree-sitter-ast|resharp)$`)"}];
   RuleMetadata rule = 2 [(candace.liquid.v1.field) = {recurse: true}];
-  AstMatcher matcher = 3 [(candace.liquid.v1.field) = {recurse: true}];
+  oneof matcher_kind {
+    AstMatcher matcher = 3;
+    RegexMatcher regex_matcher = 4;
+  }
 }
 
 message RuleMetadata {
@@ -68,6 +72,31 @@ message RuleMetadata {
 message AstMatcher {
   string language = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
   string query = 2 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  GlobFilter include = 3;
+  GlobFilter exclude = 4;
+  optional string post_filter = 5;
+}
+
+message RegexMatcher {
+  string pattern = 1 [(candace.liquid.v1.field) = {expr: "len(this) > 0"}];
+  Languages languages = 2;
+  GlobFilter include = 3;
+  GlobFilter exclude = 4;
+}
+
+message Languages {
+  repeated string values = 1;
+}
+
+message GlobFilter {
+  oneof value {
+    string pattern = 1;
+    GlobPatterns patterns = 2;
+  }
+}
+
+message GlobPatterns {
+  repeated string values = 1;
 }
 
 message RrsiCampaign {
