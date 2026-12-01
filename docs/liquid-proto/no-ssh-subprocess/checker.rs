@@ -2,5 +2,5 @@
 // Generator SHA-256 28dbe688ff6ee54914536ddd407c32fdabe4ef56f5c97def3a1efc39889949ef
 // Liquid Proto schema SHA-256 9e272ddd1b56d8fa9ec01b90de5297ffa5486b7aaab01c744110f48dd1323251
 // Checker input SHA-256 1e32204f6f8edf98be42a0799d091cc508719d8bc922db9a6526a0c0541d639f
-// Lean statement SHA-256 0ad54e3a372276cf7d7105dbafe9949493fa0a02839f9f79d1767ca2c8b752a6
+// Lean statement SHA-256 d1e1c024ad50490c7711d18e9b33d0e052fb85456fdf37901e6301c9cb11a1ff
 pub(super) const RULE: &str = "[rule]\nid = \"no-ssh-subprocess\"\ndescription = \"Disallow subprocess.* calls that invoke ssh; use shared helpers instead\"\nseverity = \"error\"\n\n[match]\npattern = 'subprocess\\.(Popen|run|call|check_call|check_output)\\([^)]*ssh[^)]*\\)'\nlanguages = [\"python\"]\n";

@@ -4,7 +4,7 @@ private def utf8 (text : String) : List UInt8 :=
   text.toUTF8.data.toList
 
 private def candidate (_before matched _after : List UInt8) : Prop :=
-  ∃ method (left right : List UInt8),
+  ∃ (method : String) (left right : List UInt8),
     (method = "Popen" ∨ method = "run" ∨ method = "call" ∨
       method = "check_call" ∨ method = "check_output") ∧
     41 ∉ left ∧ 41 ∉ right ∧

@@ -13,6 +13,6 @@ private def allowedPrefixes : List String :=
 def conjecture (captures : Node → Prop) : Prop :=
   ∀ n, captures n ↔
     n.isDecoratedFunction ∧ "classmethod" ∈ n.decoratorIdentifiers ∧
-    ∀ prefix ∈ allowedPrefixes, n.name.startsWith prefix = false
+    ∀ allowedPrefix ∈ allowedPrefixes, n.name.startsWith allowedPrefix = false
 
 end LiquidProto.ClassmethodBuilderNaming

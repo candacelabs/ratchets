@@ -2,5 +2,5 @@
 // Generator SHA-256 28dbe688ff6ee54914536ddd407c32fdabe4ef56f5c97def3a1efc39889949ef
 // Liquid Proto schema SHA-256 9e272ddd1b56d8fa9ec01b90de5297ffa5486b7aaab01c744110f48dd1323251
 // Checker input SHA-256 f5abee830443038c2a7cb5b440071e2ce23d66aebcd924ad69e158759339effe
-// Lean statement SHA-256 df6ee4f958cc5a047f7e857a8ed6a622b1d279f5576fb1428151081ede99d5b6
+// Lean statement SHA-256 da06fbbdb5bfa09c405197c10e512611a9dcaf077836e2877b3e32752a7cf1db
 pub(super) const RULE: &str = "[rule]\nid = \"attrs-decorator\"\ndescription = \"@attr.s(...) must use only the allowed flag combination: optional auto_exc=True, required auto_attribs=True, optional frozen=True, kw_only=True, repr=False in that order\"\nseverity = \"error\"\n\n[match]\nlanguage = \"python\"\nquery = '''\n(decorator\n  (call\n    function: (attribute\n      object: (identifier) @obj\n      attribute: (identifier) @attr)\n    arguments: (argument_list) @args)\n  (#eq? @obj \"attr\")\n  (#eq? @attr \"s\")\n  (#not-match? @args \"^\\\\((auto_exc=True, )?auto_attribs=True(, frozen=True)?(, kw_only=True)?(, repr=False)?\\\\)$\")) @violation\n'''\n";

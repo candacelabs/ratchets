@@ -7,12 +7,12 @@ structure Node where
   member : String
   arguments : String
 
-private def allowedArguments : List String := do
-  let autoExc ← ["", "auto_exc=True, "]
-  let frozen ← ["", ", frozen=True"]
-  let kwOnly ← ["", ", kw_only=True"]
-  let reprFlag ← ["", ", repr=False"]
-  pure ("(" ++ autoExc ++ "auto_attribs=True" ++ frozen ++ kwOnly ++ reprFlag ++ ")")
+private def allowedArguments : List String :=
+  ["", "auto_exc=True, "].flatMap fun autoExc =>
+    ["", ", frozen=True"].flatMap fun frozen =>
+      ["", ", kw_only=True"].flatMap fun kwOnly =>
+        ["", ", repr=False"].map fun reprFlag =>
+          "(" ++ autoExc ++ "auto_attribs=True" ++ frozen ++ kwOnly ++ reprFlag ++ ")"
 
 /-- Capture membership over parsed nodes and the legacy query predicates. -/
 def conjecture (captures : Node → Prop) : Prop :=
