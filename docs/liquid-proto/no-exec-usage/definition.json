@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "A call is captured when its function node is the bare identifier exec.",
+    "positiveExample": "exec(source)\n",
+    "negativeExample": "interpreter.exec(source)\ncallback = exec\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-exec-usage/Statement.lean",
+    "declaration": "LiquidProto.NoExecUsage.conjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-exec-usage/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker capture membership was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-exec-usage",
+      "description": "exec() should not be used due to security and maintainability concerns",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(call\n  function: (identifier) @func\n  (#eq? @func \"exec\")) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "Regular RRSI practice and exam receipts for this checker are unavailable."
+    }
+  }
+}

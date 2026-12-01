@@ -11,7 +11,7 @@
 use crate::config::sets::SetRegistry;
 use crate::error::RuleError;
 use crate::rules::{AstRule, RegexRule, Rule, RuleContext};
-use crate::types::{GlobPattern, RuleId};
+use crate::types::RuleId;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
@@ -244,23 +244,10 @@ impl RuleRegistry {
             )));
         }
 
-        // Create a default pattern context for builtin rules
-        let mut patterns = HashMap::new();
-
-        // Define python_tests pattern for Python AST rules
         #[cfg(feature = "lang-python")]
-        {
-            patterns.insert(
-                "python_tests".to_string(),
-                vec![
-                    GlobPattern::new("**/test_*.py".to_string()),
-                    GlobPattern::new("**/*_test.py".to_string()),
-                    GlobPattern::new("**/tests/**".to_string()),
-                ],
-            );
-        }
-
-        let rule_context = RuleContext { patterns };
+        let rule_context = crate::rules::builtin_ast_rule_context();
+        #[cfg(not(feature = "lang-python"))]
+        let rule_context = RuleContext::empty();
 
         // Read all entries in the directory (these should be language directories like rust/, python/, etc.)
         let entries = fs::read_dir(builtin_dir).map_err(|e| {

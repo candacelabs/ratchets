@@ -16,16 +16,12 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 const SCHEMA: &str = "docs/liquid-proto/ratchet.proto";
 const DEFINITION: &str = "docs/liquid-proto/no-global-keyword/definition.json";
+#[cfg(test)]
 const REGEX_DEFINITION: &str = "docs/liquid-proto/no-unlabeled-type-ignore/definition.json";
-const INVENTORY: &str = "docs/liquid-proto/inventory.tsv";
-const LEGACY_SCAFFOLD_RULE: &str = "builtin-ratchets/python/ast/no-global-keyword.toml";
-const LEGACY_SCAFFOLD_FIXTURE: &str = "docs/liquid-proto/no-global-keyword/legacy.toml";
-const RULES: &str = "builtin-ratchets";
-const SETS: &str = "builtin-ratchets/sets";
 
 #[derive(Parser)]
 struct Args {
-    /// ProtoJSON definition to check. Defaults to both scaffold fixtures and the inventory.
+    /// ProtoJSON definition to check. Defaults to the complete built-in rule catalog.
     definition: Option<PathBuf>,
     /// Generated checker path. Defaults to checker.rs beside the selected definition.
     #[arg(long, requires = "definition")]
@@ -372,6 +368,7 @@ fn generate_checker(
     generator: &str,
     definition: &Definition,
     ast_scaffold: bool,
+    legacy: Option<&toml::Value>,
 ) -> Result<String> {
     require(
         definition.schema_version == 1,
@@ -395,6 +392,12 @@ fn generate_checker(
     validate_proof(root, definition)?;
 
     let (rule_source, rule) = definition.checker.compile()?;
+    if let Some(legacy) = legacy {
+        require(
+            &toml::from_str::<toml::Value>(&rule_source)? == legacy,
+            "generated matcher input differs from the legacy fixture",
+        )?;
+    }
     let file_path = artifact_path(definition.probe.file_path.as_deref().unwrap_or("probe.py"))?;
     let language = LanguageDetector::new().detect(file_path);
     require(
@@ -440,101 +443,59 @@ pub(super) const RULE: &str = {rule_source:?};
     ))
 }
 
-fn collect_tomls(dir: &Path, paths: &mut BTreeSet<String>, root: &Path) -> Result<()> {
-    for entry in fs::read_dir(dir)? {
-        let path = entry?.path();
-        if path.is_dir() {
-            collect_tomls(&path, paths, root)?;
-        } else if path
-            .extension()
-            .is_some_and(|extension| extension == "toml")
-        {
-            paths.insert(
-                path.strip_prefix(root)?
-                    .to_str()
-                    .ok_or("non-UTF-8 rule source path")?
-                    .replace('\\', "/"),
-            );
+fn catalog_definitions(root: &Path) -> Result<BTreeMap<PathBuf, (String, PathBuf)>> {
+    let mut rules = BTreeMap::new();
+    let mut ids = BTreeSet::new();
+    let mut lines = include_str!("../docs/liquid-proto/inventory.tsv").lines();
+    require(
+        lines.next() == Some("kind\tid\tpartition\tpath"),
+        "invalid catalog inventory header",
+    )?;
+    for line in lines {
+        let fields: Vec<_> = line.split('\t').collect();
+        match fields.as_slice() {
+            ["rule", id, _, original_path] => {
+                require(ids.insert(*id), &format!("duplicate inventory ID {id}"))?;
+                let original_path = original_path
+                    .strip_prefix("builtin-ratchets/")
+                    .ok_or("invalid inventory rule path")?;
+                let legacy = root
+                    .join("tests/fixtures/legacy-builtin")
+                    .join(artifact_path(original_path)?);
+                let input = root
+                    .join("docs/liquid-proto")
+                    .join(artifact_path(id)?)
+                    .join("definition.json");
+                rules.insert(input, (id.to_string(), legacy));
+            }
+            ["set", _, _, path] => {
+                read_artifact(root, path)?;
+            }
+            _ => return Err(format!("invalid inventory row: {line}").into()),
         }
     }
-    Ok(())
-}
 
-fn inventory(root: &Path, scaffold_id: &str) -> Result<String> {
-    let mut paths = BTreeSet::new();
-    collect_tomls(&root.join(RULES), &mut paths, root)?;
-    let embedded_source = fs::read_to_string(root.join("src/rules/builtin.rs"))?;
-    let mut embedded: Vec<_> = embedded_source
-        .split("include_str!(\"../../")
-        .skip(1)
-        .filter_map(|part| part.split('"').next())
-        .filter(|path| path.starts_with("builtin-ratchets/"))
-        .collect();
-    let registration = format!(r#"("{scaffold_id}", no_global_keyword::RULE)"#);
-    require(
-        embedded_source.matches(&registration).count() == 1,
-        "expected one built-in registration for the generated scaffold checker",
-    )?;
-    embedded.push(LEGACY_SCAFFOLD_RULE);
-    require(
-        paths.insert(LEGACY_SCAFFOLD_RULE.to_owned()),
-        "scaffold parity fixture must be outside the builtin rule directory",
-    )?;
-    require(
-        paths.len() == embedded.len()
-            && paths
-                .iter()
-                .map(String::as_str)
-                .eq(BTreeSet::from_iter(embedded)),
-        "embedded inventory and filesystem inventory differ",
-    )?;
-
-    let mut output = String::from("kind\tid\tpartition\tpath\n");
-    let mut ids = BTreeSet::new();
-    let mut groups = BTreeMap::new();
-    for path in &paths {
-        let source_path = if path == LEGACY_SCAFFOLD_RULE {
-            LEGACY_SCAFFOLD_FIXTURE
-        } else {
-            path
-        };
-        let source: toml::Value = toml::from_str(&fs::read_to_string(root.join(source_path))?)?;
-        let kind = if path.starts_with(SETS) {
-            "set"
-        } else {
-            "rule"
-        };
-        let id = source[kind]["id"].as_str().ok_or("missing builtin ID")?;
-        require(
-            path != LEGACY_SCAFFOLD_RULE || id == scaffold_id,
-            "scaffold parity fixture ID differs from the generated checker",
-        )?;
-        require(ids.insert((kind, id.to_owned())), "duplicate builtin ID")?;
-        let group = partition(path, id)?;
-        *groups.entry(group).or_insert(0) += 1;
-        output.push_str(&format!("{kind}\t{id}\t{group}\t{path}\n"));
+    let mut definitions = BTreeSet::new();
+    for entry in fs::read_dir(root.join("docs/liquid-proto"))? {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let definition = entry.path().join("definition.json");
+        if definition.try_exists()? {
+            definitions.insert(definition);
+        }
     }
-    for (group, count) in groups {
-        println!("{group} {count}");
-    }
-    Ok(output)
-}
-
-fn partition(path: &str, id: &str) -> Result<&'static str> {
-    let parts: Vec<_> = path.split('/').collect();
-    let group = match parts.as_slice() {
-        [RULES, "sets", _] => "set-metadata",
-        [RULES, "python", "ast", "no-global-keyword.toml"] => "scaffold",
-        [RULES, "common", "regex", _] => "common-regex",
-        [RULES, "python", "ast", _] => "python-ast",
-        [RULES, "python", "regex", _] if id < "no-import-datetime" => "python-regex-1",
-        [RULES, "python", "regex", _] if id < "no-os-path-join" => "python-regex-2",
-        [RULES, "python", "regex", _] => "python-regex-3",
-        [RULES, "rust", "ast", _] => "rust-ast",
-        [RULES, "typescript", "ast", _] => "typescript-ast",
-        _ => return Err(format!("no partition for {path}").into()),
-    };
-    Ok(group)
+    let expected: BTreeSet<_> = rules.keys().cloned().collect();
+    require(
+        definitions == expected,
+        &format!(
+            "definition coverage differs from inventory; missing {:?}, extra {:?}",
+            expected.difference(&definitions).collect::<Vec<_>>(),
+            definitions.difference(&expected).collect::<Vec<_>>(),
+        ),
+    )?;
+    Ok(rules)
 }
 
 fn materialize(path: &Path, expected: &str, write: bool) -> Result<()> {
@@ -549,32 +510,52 @@ fn materialize(path: &Path, expected: &str, write: bool) -> Result<()> {
     Ok(())
 }
 
-fn process_definition(
+fn prepare_definition(
     root: &Path,
     input: &Path,
-    output: Option<&Path>,
-    write: bool,
-) -> Result<String> {
+    baseline: Option<&(String, PathBuf)>,
+) -> Result<(String, String)> {
     let definition: Definition = serde_json::from_str(&fs::read_to_string(input)?)?;
-    let checker = generate_checker(root, file!(), &definition, input == root.join(DEFINITION))?;
+    let legacy = baseline
+        .map(|(id, path)| {
+            require(
+                &definition.checker.rule.id == id,
+                "definition ID differs from inventory",
+            )?;
+            Ok::<_, Box<dyn Error>>(toml::from_str::<toml::Value>(&fs::read_to_string(path)?)?)
+        })
+        .transpose()?;
+    let checker = generate_checker(
+        root,
+        file!(),
+        &definition,
+        input.ends_with(DEFINITION),
+        legacy.as_ref(),
+    )?;
     validate_campaign(root, &definition.rrsi, &checker)?;
-    let default_output = input.with_file_name("checker.rs");
-    materialize(output.unwrap_or(&default_output), &checker, write)?;
-    let id = definition.checker.rule.id;
-    println!("Validated Liquid Proto definition for {id}");
-    Ok(id)
+    Ok((definition.checker.rule.id, checker))
 }
 
 fn main() -> Result<()> {
     let args = Args::parse();
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut artifacts = Vec::new();
     if let Some(input) = args.definition {
-        process_definition(root, &input, args.output.as_deref(), args.write)?;
+        let (id, checker) = prepare_definition(root, &input, None)?;
+        let output = args
+            .output
+            .unwrap_or_else(|| input.with_file_name("checker.rs"));
+        artifacts.push((output, id, checker));
     } else {
-        let scaffold_id = process_definition(root, &root.join(DEFINITION), None, args.write)?;
-        process_definition(root, &root.join(REGEX_DEFINITION), None, args.write)?;
-        let inventory = inventory(root, &scaffold_id)?;
-        materialize(&root.join(INVENTORY), &inventory, args.write)?;
+        for (input, baseline) in catalog_definitions(root)? {
+            let (id, checker) = prepare_definition(root, &input, Some(&baseline))
+                .map_err(|error| format!("{}: {error}", input.display()))?;
+            artifacts.push((input.with_file_name("checker.rs"), id, checker));
+        }
+    }
+    for (output, id, checker) in artifacts {
+        materialize(&output, &checker, args.write)?;
+        println!("Validated Liquid Proto definition for {id}");
     }
     Ok(())
 }
@@ -675,8 +656,9 @@ mod tests {
         let definition_path = directory.path().join("rule definition.json");
         let output = directory.path().join("custom-checker.rs");
         fs::write(&definition_path, serde_json::to_string(&fixture)?)?;
-        process_definition(root, &definition_path, Some(&output), true)?;
-        process_definition(root, &definition_path, Some(&output), false)?;
+        let (_, checker) = prepare_definition(root, &definition_path, None)?;
+        materialize(&output, &checker, true)?;
+        materialize(&output, &checker, false)?;
         assert!(!definition_path.with_file_name("checker.rs").exists());
         assert_eq!(fs::read_dir(directory.path())?.count(), 2);
         Ok(())
@@ -699,7 +681,8 @@ mod tests {
             },
         }))?;
         let (source, generated) = checker.compile()?;
-        let legacy = include_str!("../builtin-ratchets/python/ast/no-inline-functions.toml");
+        let legacy =
+            include_str!("../tests/fixtures/legacy-builtin/python/ast/no-inline-functions.toml");
         assert_eq!(
             toml::from_str::<toml::Value>(&source)?,
             toml::from_str::<toml::Value>(legacy)?
@@ -765,7 +748,7 @@ mod tests {
             fs::copy(repo.join(path), destination)?;
         }
 
-        let checker = generate_checker(root, file!(), &pending, true)?;
+        let checker = generate_checker(root, file!(), &pending, true, None)?;
         let practice_receipt = "practice-receipt.txt";
         let exam_receipt = "exam-receipt.txt";
         fs::write(root.join(practice_receipt), "practice fixture")?;
@@ -783,7 +766,7 @@ mod tests {
         fs::write(root.join(DEFINITION), serde_json::to_string(&fixture)?)?;
 
         let observed: Definition = serde_json::from_str(&read_artifact(root, DEFINITION)?)?;
-        let observed_checker = generate_checker(root, file!(), &observed, true)?;
+        let observed_checker = generate_checker(root, file!(), &observed, true, None)?;
         assert_eq!(observed_checker, checker);
         validate_campaign(root, &observed.rrsi, &observed_checker)
     }

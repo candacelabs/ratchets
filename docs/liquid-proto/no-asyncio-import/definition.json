@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report `import` or `from` followed by whitespace and the standalone word `asyncio`.",
+    "positiveExample": "from asyncio import sleep\nimport asyncio\n",
+    "negativeExample": "import asyncio_helpers\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-asyncio-import/Statement.lean",
+    "declaration": "LiquidProto.noAsyncioImportConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-asyncio-import/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-asyncio-import",
+      "description": "asyncio is banned per style guide. Use synchronous code instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "\\bimport\\s+asyncio\\b|\\bfrom\\s+asyncio\\b",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

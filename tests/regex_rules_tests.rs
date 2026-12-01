@@ -20,13 +20,13 @@ fn fixtures_dir() -> PathBuf {
 /// Helper function to get the builtin rules directory path
 fn builtin_rules_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("builtin-ratchets")
+        .join("tests/fixtures/legacy-builtin")
         .join("common")
         .join("regex")
 }
 
 /// Recursively collect every `*.toml` under any `regex/` directory inside
-/// `builtin-ratchets/`, so every shipped pattern can be checked to compile
+/// `tests/fixtures/legacy-builtin/`, so every shipped pattern can be checked to compile
 /// under `resharp`.
 fn collect_builtin_regex_tomls(
     dir: &Path,
@@ -53,7 +53,8 @@ fn collect_builtin_regex_tomls(
 #[test]
 fn test_all_builtin_regex_patterns_compile_under_resharp() -> Result<(), Box<dyn std::error::Error>>
 {
-    let builtin_root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("builtin-ratchets");
+    let builtin_root =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/legacy-builtin");
     let mut tomls = Vec::new();
     collect_builtin_regex_tomls(&builtin_root, &mut tomls)?;
 
@@ -518,7 +519,7 @@ fn test_word_boundary_matching() {
 #[test]
 fn test_no_ssh_subprocess_matches_intent() -> Result<(), Box<dyn std::error::Error>> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("builtin-ratchets")
+        .join("tests/fixtures/legacy-builtin")
         .join("python")
         .join("regex")
         .join("no-ssh-subprocess.toml");
@@ -539,7 +540,7 @@ fn test_no_ssh_subprocess_matches_intent() -> Result<(), Box<dyn std::error::Err
 #[test]
 fn test_no_click_echo_matches_intent() -> Result<(), Box<dyn std::error::Error>> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("builtin-ratchets")
+        .join("tests/fixtures/legacy-builtin")
         .join("python")
         .join("regex")
         .join("no-click-echo.toml");
@@ -556,10 +557,10 @@ fn test_no_click_echo_matches_intent() -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
-/// Load a Python builtin regex rule by name from `builtin-ratchets/python/regex/`.
+/// Load a Python builtin regex rule by name from `tests/fixtures/legacy-builtin/python/regex/`.
 fn load_python_regex_rule(name: &str) -> Result<RegexRule, Box<dyn std::error::Error>> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("builtin-ratchets")
+        .join("tests/fixtures/legacy-builtin")
         .join("python")
         .join("regex")
         .join(format!("{}.toml", name));

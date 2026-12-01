@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report Rust line or block comment nodes whose text contains `FIXME` under the case-insensitive query predicate.",
+    "positiveExample": "// fixme: remove workaround\n/* FIXME: check error path */\n",
+    "negativeExample": "const NOTE: &str = \"FIXME\";\n// Temporary workaround\n",
+    "filePath": "src/probe.rs"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/rust-no-fixme-comments/Statement.lean",
+    "declaration": "LiquidProto.rustNoFixmeCommentsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/rust-no-fixme-comments/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "rust-no-fixme-comments",
+      "description": "Disallow FIXME comments in Rust code",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "rust",
+      "query": "((line_comment) @violation\n (#match? @violation \"(?i)FIXME\"))\n\n((block_comment) @violation\n (#match? @violation \"(?i)FIXME\"))\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

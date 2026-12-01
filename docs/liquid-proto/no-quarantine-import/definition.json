@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Optional whitespace, `from` or `import`, mandatory whitespace, and then text reaching the substring `quarantine` form an eligible span in Python source. The wildcard after mandatory whitespace cannot cross LF. The whitespace can cross LF.",
+    "positiveExample": "from services.quarantine import job\n",
+    "negativeExample": "from services.isolation import job\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-quarantine-import/Statement.lean",
+    "declaration": "LiquidProto.NoQuarantineImport.noQuarantineImportConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-quarantine-import/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-quarantine-import",
+      "description": "Disallow imports from quarantine packages",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "\\s*(from|import)\\s+.*quarantine",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report a decorated Python function definition for each bare staticmethod decorator when the function name lacks a leading underscore.",
+    "positiveExample": "class Service:\n    @staticmethod\n    def convert():\n        pass\n",
+    "negativeExample": "class Service:\n    @staticmethod\n    def _convert():\n        pass\n\n@helpers.staticmethod\ndef convert():\n    pass\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/staticmethod-private-only/Statement.lean",
+    "declaration": "LiquidProto.StaticmethodPrivateOnly.staticmethodPrivateOnlyConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/staticmethod-private-only/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "staticmethod-private-only",
+      "description": "@staticmethod methods must be private (name starts with _); public statics are not allowed",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(decorated_definition\n  (decorator (identifier) @dec)\n  definition: (function_definition\n    name: (identifier) @name)\n  (#eq? @dec \"staticmethod\")\n  (#not-match? @name \"^_\")) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

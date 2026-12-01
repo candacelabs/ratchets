@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The literal `os.path.join` is eligible anywhere in Python source. The pattern can also pick up `os.path.joiner` because it has no trailing boundary.",
+    "positiveExample": "path = os.path.join(root, name)\n",
+    "negativeExample": "path = root / name\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-os-path-join/Statement.lean",
+    "declaration": "LiquidProto.NoOsPathJoin.noOsPathJoinConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-os-path-join/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-os-path-join",
+      "description": "Prefer pathlib.Path over os.path.join",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "os\\.path\\.join",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

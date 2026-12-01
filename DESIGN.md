@@ -154,6 +154,10 @@ Note: `tests/test.rs` would also belong to region `"."` since `"tests"` is not c
 
 ### Custom Rule Definitions
 
+TOML rule definitions are deprecated. These loaders remain available for
+existing user-authored rules. The built-in catalog uses
+[Liquid Proto definitions](docs/liquid-proto/README.md).
+
 #### Regex Rules (`ratchets/regex/*.toml`)
 
 ```toml
@@ -411,7 +415,7 @@ The **RuleRegistry** is the canonical interface for loading and managing rules i
 
 `RuleRegistry::build_from_config()` loads rules in a specific order that supports overrides:
 
-1. **Embedded rules**: Built-in rules compiled into the binary (from `include_str!` macros)
+1. **Embedded rules**: Generated Liquid Proto checkers compiled into the binary
 2. **Filesystem builtin rules**: Rules from `builtin-ratchets/` directory (for development/overrides)
 3. **Custom rules**: User-defined rules from `ratchets/` directory
 4. **Ratchet-set resolution**: Build a `SetRegistry` (embedded → filesystem builtin → user-defined sets), resolve `enabled_ratchets` / `disabled_ratchets`, and drop every rule whose ID is not in the resolved enabled set. See the [Ratchet-Set Resolution](#ratchet-set-resolution) section below for the algorithm.
@@ -421,21 +425,12 @@ Later rules override earlier rules with the same ID. This allows filesystem rule
 
 ### Rule Structure
 
-Rules are organized by type:
+Built-in definitions and their generated checkers live in
+`docs/liquid-proto/<rule-id>/`. Language features control which checkers
+are embedded. For compatibility, filesystem overrides use
+`builtin-ratchets/common/regex/` or `builtin-ratchets/<language>/ast/`.
 
-- **Regex rules**: Language-agnostic pattern matching in `common/regex/` and per-language `regex/` directories
-- **AST rules**: Tree-sitter queries in per-language `ast/` directories
-
-Builtin rules use a language-first directory structure:
-```
-builtin-ratchets/
-├── common/regex/           # Language-agnostic regex rules
-├── rust/ast/               # Rust AST rules
-├── python/ast/             # Python AST rules
-└── typescript/ast/         # TypeScript AST rules
-```
-
-Custom rules use a type-first structure:
+Custom TOML rules use a type-first structure:
 ```
 ratchets/
 ├── regex/                  # Custom regex rules (all languages)

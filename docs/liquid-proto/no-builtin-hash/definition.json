@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report `hash(` when its preceding character is matched by the class excluding ASCII letters and underscores.",
+    "positiveExample": "value = hash(key)\n",
+    "negativeExample": "value = stable_hash(key)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-builtin-hash/Statement.lean",
+    "declaration": "LiquidProto.noBuiltinHashConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-builtin-hash/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-builtin-hash",
+      "description": "Disallow direct calls to the builtin hash(); use a stable hash helper instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "[^a-zA-Z_]hash\\(",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

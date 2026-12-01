@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report the Python if statement for each elif clause in its alternative field when a consequence is present.",
+    "positiveExample": "if first:\n    a()\nelif second:\n    b()\nelse:\n    c()\n",
+    "negativeExample": "if first:\n    a()\nelse:\n    b()\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-if-elif-without-else/Statement.lean",
+    "declaration": "LiquidProto.NoIfElifWithoutElse.noIfElifWithoutElseConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-if-elif-without-else/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-if-elif-without-else",
+      "description": "All if/elif chains must have an else clause to ensure all cases are handled explicitly",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(if_statement\n  consequence: (_)\n  alternative: (elif_clause) @last_elif) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

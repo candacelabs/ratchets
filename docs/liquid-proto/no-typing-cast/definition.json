@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report Python calls whose callee is the bare identifier cast or the attribute cast on the identifier typing.",
+    "positiveExample": "plain = cast(int, value)\nqualified = typing.cast(int, value)\n",
+    "negativeExample": "plain = safe_cast(int, value)\nqualified = helpers.cast(int, value)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-typing-cast/Statement.lean",
+    "declaration": "LiquidProto.NoTypingCast.noTypingCastConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-typing-cast/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-typing-cast",
+      "description": "Avoid typing.cast / bare cast; try to satisfy the type checker without casting, or use pyre-fixme if the cast is uncertain",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(call\n  function: (identifier) @func\n  (#eq? @func \"cast\")) @violation\n\n(call\n  function: (attribute\n    object: (identifier) @obj\n    attribute: (identifier) @attr)\n  (#eq? @obj \"typing\")\n  (#eq? @attr \"cast\")) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

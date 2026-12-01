@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report a whole line consisting exactly of `import datetime`.",
+    "positiveExample": "import datetime\n",
+    "negativeExample": "from datetime import datetime\nimport datetime as dt\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-import-datetime/Statement.lean",
+    "declaration": "LiquidProto.noImportDatetimeConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-import-datetime/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-import-datetime",
+      "description": "Do not use 'import datetime'. Import specific items instead: 'from datetime import datetime, timedelta'",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "(?m)^import datetime$",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

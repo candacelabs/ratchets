@@ -173,6 +173,17 @@ Counts for rules no longer in the resolved enabled set are kept dormant
 (no cleanup). `ratchets tighten` emits a stderr warning naming each
 orphan so you can re-enable the rule later without losing the count.
 
+### Rule definitions
+
+The 74 built-in rules are defined in Liquid Proto. The binary ships their
+generated Rust checkers. See the [rule catalog](docs/liquid-proto/README.md)
+for definitions and validation commands.
+
+TOML rule definitions are deprecated. Existing user-authored rules in
+`ratchets/regex/*.toml` and `ratchets/ast/*.toml` remain supported, including
+overrides of built-in rule IDs. TOML remains the format for project
+configuration, violation budgets, and ratchet-set files.
+
 ## Git Integration
 
 ### Merge Driver
@@ -209,7 +220,7 @@ ratchets check || exit 1
 
 - [DESIGN.md](DESIGN.md) — Design specification and rationale
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Implementation architecture
-- [Liquid Proto scaffold](docs/liquid-proto/README.md) — Schema, generated checker, and rule inventory
+- [Liquid Proto rule catalog](docs/liquid-proto/README.md) — Schema, generated checker, and rule inventory
 
 ## Further Reading
 

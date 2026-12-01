@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "An `import` or `from` token followed by whitespace and the complete word `pandas` is eligible in Python source. The boundary admits a dotted submodule and excludes `pandas_tools`.",
+    "positiveExample": "from pandas.core import frame\n",
+    "negativeExample": "import pandas_tools\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-pandas-import/Statement.lean",
+    "declaration": "LiquidProto.NoPandasImport.noPandasImportConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-pandas-import/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-pandas-import",
+      "description": "pandas is banned per style guide. Use polars instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "\\bimport\\s+pandas\\b|\\bfrom\\s+pandas\\b",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report each TypeScript type_identifier node regardless of its spelling.",
+    "positiveExample": "type Value = string;\nlet item: Value;\n",
+    "negativeExample": "let raw: any;\nlet text: string;\nconst word = \"any\";\n",
+    "filePath": "src/probe.ts"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-any/Statement.lean",
+    "declaration": "LiquidProto.NoAny.noAnyConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-any/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-any",
+      "description": "Disallow 'any' type annotations - prefer explicit types",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "typescript",
+      "query": "(type_identifier) @violation\n(#eq? @violation \"any\")\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

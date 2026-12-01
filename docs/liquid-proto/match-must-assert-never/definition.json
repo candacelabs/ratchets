@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "A match statement is captured when its text contains no substring that matches the legacy wildcard and assert_never pattern.",
+    "positiveExample": "match value:\n    case 0:\n        handle_zero()\n",
+    "negativeExample": "match value:\n    case _ as remaining:\n        assert_never(remaining)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/match-must-assert-never/Statement.lean",
+    "declaration": "LiquidProto.MatchMustAssertNever.conjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/match-must-assert-never/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker capture membership was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "match-must-assert-never",
+      "description": "match statements must end with `case _ as <var>: assert_never(<var>)` for exhaustiveness",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "((match_statement) @violation\n (#not-match? @violation \"case\\\\s+_\\\\s+as\\\\s+\\\\w+\\\\s*:\\\\s*\\\\n?\\\\s*assert_never\\\\(\\\\w+\\\\)\"))\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "Regular RRSI practice and exam receipts for this checker are unavailable."
+    }
+  }
+}

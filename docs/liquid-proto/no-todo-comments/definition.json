@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "A case-insensitive TODO token bounded on both sides by word boundaries is eligible in any recognized source language. The token can appear in a comment, string or other source text.",
+    "positiveExample": "# ToDo track the cleanup\n",
+    "negativeExample": "todo_count = 0\n",
+    "filePath": "src/probe.rs"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-todo-comments/Statement.lean",
+    "declaration": "LiquidProto.NoTodoComments.noTodoCommentsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-todo-comments/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-todo-comments",
+      "description": "Disallow TODO comments in code",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "(?i)\\bTODO\\b"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

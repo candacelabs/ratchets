@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Calls with the bare identifier exit and an integer node directly in the argument list are captured.",
+    "positiveExample": "exit(2)\n",
+    "negativeExample": "sys.exit(2)\nexit(status)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-bare-exit/Statement.lean",
+    "declaration": "LiquidProto.NoBareExit.conjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-bare-exit/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker capture membership was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-bare-exit",
+      "description": "Use sys.exit(N) instead of bare exit(N); the bare builtin is too easy to confuse with sys.exit",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(call\n  function: (identifier) @func\n  arguments: (argument_list\n    (integer))\n  (#eq? @func \"exit\")) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "Regular RRSI practice and exam receipts for this checker are unavailable."
+    }
+  }
+}

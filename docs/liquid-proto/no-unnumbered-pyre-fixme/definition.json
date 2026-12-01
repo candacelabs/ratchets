@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The literal `# pyre-fixme` is eligible unless immediately followed by brackets enclosing a nonempty run of regex digits, commas or whitespace. The legacy exception can accept comma-only or whitespace-only payloads.",
+    "positiveExample": "value = f() # pyre-fixme[missing]\n",
+    "negativeExample": "value = f() # pyre-fixme[7, 8]\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-unnumbered-pyre-fixme/Statement.lean",
+    "declaration": "LiquidProto.NoUnnumberedPyreFixme.noUnnumberedPyreFixmeConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-unnumbered-pyre-fixme/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-unnumbered-pyre-fixme",
+      "description": "# pyre-fixme must be numbered with an error code (e.g. # pyre-fixme[1])",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "# pyre-fixme(?!\\[[\\d,\\s]+\\])",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

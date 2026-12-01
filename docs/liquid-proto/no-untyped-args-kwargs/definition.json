@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report each *args or **kwargs occurrence in a parameters node when its annotation is absent or differs textually from P.args or P.kwargs respectively.",
+    "positiveExample": "def f(*args: Other.args, **kwargs):\n    pass\n",
+    "negativeExample": "def f(*args: P.args, **kwargs: P.kwargs):\n    pass\n\ndef g(*items, **options):\n    pass\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-untyped-args-kwargs/Statement.lean",
+    "declaration": "LiquidProto.NoUntypedArgsKwargs.noUntypedArgsKwargsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-untyped-args-kwargs/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-untyped-args-kwargs",
+      "description": "*args / **kwargs must be typed as P.args / P.kwargs (paramspec); other types or no annotation are banned",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(parameters\n  (list_splat_pattern\n    (identifier) @name) @violation\n  (#eq? @name \"args\"))\n\n(parameters\n  (typed_parameter\n    (list_splat_pattern\n      (identifier) @name)\n    type: (type) @type) @violation\n  (#eq? @name \"args\")\n  (#not-eq? @type \"P.args\"))\n\n(parameters\n  (dictionary_splat_pattern\n    (identifier) @name) @violation\n  (#eq? @name \"kwargs\"))\n\n(parameters\n  (typed_parameter\n    (dictionary_splat_pattern\n      (identifier) @name)\n    type: (type) @type) @violation\n  (#eq? @name \"kwargs\")\n  (#not-eq? @type \"P.kwargs\"))\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

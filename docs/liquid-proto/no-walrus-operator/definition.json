@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The literal ` := ` with one ASCII space on each side is eligible anywhere in Python source. Python accepts the compact spelling, which the pattern skips.",
+    "positiveExample": "if (length := len(items)):\n    print(length)\n",
+    "negativeExample": "if (length:=len(items)):\n    print(length)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-walrus-operator/Statement.lean",
+    "declaration": "LiquidProto.NoWalrusOperator.noWalrusOperatorConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-walrus-operator/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-walrus-operator",
+      "description": "Disallow walrus operator (:=); too easy to misread as =",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": " := ",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

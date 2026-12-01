@@ -16,22 +16,24 @@ are ProtoJSON instances of `ratchets.liquid.v1.RatchetDefinition`.
 | Checker | Engine, rule ID, description, severity, and one matcher |
 | RRSI | `pending` with a reason, or `observed` with the regular campaign ID, checker SHA-256, and distinct practice and exam receipts and their SHA-256 digests |
 
-The generator translates the matcher and metadata into TOML input for the
-production matcher parser. The Python built-in loader uses the generated AST
-checker and [its original TOML](no-global-keyword/legacy.toml) serves as the
-parity fixture. The regex example compares the generated input with the
-[existing built-in TOML](../../builtin-ratchets/python/regex/no-unlabeled-type-ignore.toml).
-Its built-in registration still points to that TOML. The
-generated source records SHA-256 digests of the schema, translated checker
-input, generator, and Lean statement. Updating an evidence state leaves the
-generated checker digest stable, so an observed campaign can bind to the exact
-checker it evaluated.
+The built-in catalog compiles each generated Rust checker into the binary.
+The generator translates the matcher and metadata into input for the existing
+production matcher parser. Generated source records SHA-256 digests of the
+schema, translated checker input, generator, and Lean statement. Updating an
+evidence state leaves the generated checker digest stable, so an observed
+campaign can bind to the exact checker it evaluated.
 
-The scaffold records `noEvidence` and a pending regular RRSI practice and exam
-campaign. The Rust validator requires all six stages and checks each selected
-evidence state's fields and digest bindings. Establishing a checked proof or an
-observed campaign requires reviewing the actual Lean transcript or campaign
-receipts. The source probes exercise the checker.
+The legacy catalog is frozen under
+[`tests/fixtures/legacy-builtin/`](../../tests/fixtures/legacy-builtin/).
+TOML rule definitions are deprecated. Filesystem rule overrides and existing
+user-authored TOML rules still load in their original order. Configuration,
+violation budgets, and ratchet-set files use TOML.
+
+Check each definition's evidence fields for its proof and RRSI status.
+`noEvidence` records an absent proof and `pending` records unavailable
+regular practice and exam receipts. The validator checks stage presence and
+digest bindings. A checked proof or observed campaign requires review of
+the actual Lean transcript or campaign receipts.
 
 ## Matcher fields
 
@@ -64,7 +66,7 @@ on PATH. Set `CSF_SOURCE` to the CSF source root.
     sh docs/liquid-proto/check-schema.sh "$CSF_SOURCE/pkg"
 
 The schema gate checks stage presence and oneof selection, compiles the
-annotated schema with the Liquid Proto plugin, and round-trips both fixtures
+annotated schema with the Liquid Proto plugin, and round-trips the definitions
 through the compiled descriptor. The comparison catches fields dropped during
 conversion. The Rust gate also checks the matcher and engine pairing, executes
 the probes, verifies evidence payloads and bindings, and checks the generated
@@ -76,7 +78,7 @@ artifacts.
 
 The integration tests compare metadata and complete diagnostics against the
 legacy rules through the production matcher implementations. Regenerate the
-checkers after changing the schema, generator, or a scaffold definition.
+checkers after changing the schema, generator, or a rule definition.
 
     cargo run --example liquid_proto -- --write
 
@@ -102,15 +104,15 @@ the proposition against the bound statement and capture the actual Lean run,
 including an axiom check on the proof theorem, with the version and digests of
 the statement, proof artifact, and transcript.
 
-## Inventory and proposed partitions
+## Inventory
 
 [inventory.tsv](inventory.tsv) lists the 74 built-in rules and the one built-in
-set. It records each ID, its original TOML source path, and assigned partition. The
-validator compares the inventory against both the source directory and embedded
-registrations across features. The scaffold row keeps the original path for
-provenance and maps it to the relocated parity fixture and generated registration.
+set. It records each ID, original TOML source path, and migration partition.
+The validator checks inventory coverage against the definition directories. The
+parity test checks embedded registrations across features. The parity fixtures
+retain the original TOML directory layout.
 
-| Partition | Rules | Proposed scope |
+| Partition | Rules | Scope |
 | --- | ---: | --- |
 | scaffold | 1 | Python AST no-global-keyword |
 | python-ast | 22 | Remaining Python AST rules |
@@ -121,12 +123,4 @@ provenance and maps it to the relocated parity fixture and generated registratio
 | common-regex | 2 | Common regex rules |
 | typescript-ast | 1 | TypeScript AST rule |
 
-Use the exact inventory rows as the handoff for each fleet worker. Assign each
-rule to one worker by source path. Each worker owns its rule directories,
-including the definition, statement, rendition, and generated checker. Workers
-can use the single-definition commands to validate those artifacts without
-updating the shared schema, generator, inventory, or built-in registrations.
-Compare the generated metadata and complete diagnostics with the original
-TOML before handing off the artifacts. The fleet covers the 73 remaining
-built-ins, including the regex rule used for parity. The set metadata row
-remains outside rule migration.
+The inventory includes the embedded `common-starter` set as metadata.

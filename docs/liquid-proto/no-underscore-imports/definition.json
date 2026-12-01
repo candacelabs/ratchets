@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Outside paths excluded by @python_tests, report the first identifier in each plain or aliased import name when it starts with an underscore.",
+    "positiveExample": "from api import _private as public\nimport _internal.tools\n",
+    "negativeExample": "from _api import public as _local\nimport public._internal\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-underscore-imports/Statement.lean",
+    "declaration": "LiquidProto.NoUnderscoreImports.noUnderscoreImportsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-underscore-imports/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-underscore-imports",
+      "description": "Do not import underscore-prefixed functions/classes/constants in non-test code. These are private",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(import_from_statement\n  name: (dotted_name\n    . (identifier) @violation)\n  (#match? @violation \"^_\"))\n\n(import_from_statement\n  name: (aliased_import\n    name: (dotted_name\n      . (identifier) @violation))\n  (#match? @violation \"^_\"))\n\n(import_statement\n  name: (dotted_name\n    . (identifier) @violation)\n  (#match? @violation \"^_\"))\n\n(import_statement\n  name: (aliased_import\n    name: (dotted_name\n      . (identifier) @violation))\n  (#match? @violation \"^_\"))\n",
+      "exclude": {
+        "pattern": "@python_tests"
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

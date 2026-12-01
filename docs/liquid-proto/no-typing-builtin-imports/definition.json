@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report the first identifier of each plain or aliased from-import name whose module is exactly typing and whose first identifier is Dict, List, Set, Tuple, or Optional.",
+    "positiveExample": "from typing import List, Optional as Opt, Sequence\n",
+    "negativeExample": "from typeshed import List\nfrom typing import Sequence as List\nimport typing\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-typing-builtin-imports/Statement.lean",
+    "declaration": "LiquidProto.NoTypingBuiltinImports.noTypingBuiltinImportsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-typing-builtin-imports/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-typing-builtin-imports",
+      "description": "Do not import Dict, List, Set, Tuple, Optional from typing. Use lowercase builtins or T | None instead",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(import_from_statement\n  module_name: (dotted_name) @mod\n  name: (dotted_name\n    . (identifier) @violation)\n  (#eq? @mod \"typing\")\n  (#match? @violation \"^(Dict|List|Set|Tuple|Optional)$\"))\n\n(import_from_statement\n  module_name: (dotted_name) @mod\n  name: (aliased_import\n    name: (dotted_name\n      . (identifier) @violation))\n  (#eq? @mod \"typing\")\n  (#match? @violation \"^(Dict|List|Set|Tuple|Optional)$\"))\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

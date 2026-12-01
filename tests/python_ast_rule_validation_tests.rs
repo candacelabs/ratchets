@@ -1,7 +1,7 @@
 //! Validation tests for Python AST builtin rule queries.
 //!
 //! These tests cover each Python AST rule shipped under
-//! `builtin-ratchets/python/ast/` with positive (`expect_match`) and negative
+//! `tests/fixtures/legacy-builtin/python/ast/` with positive (`expect_match`) and negative
 //! (`expect_no_match`) snippets to ensure the tree-sitter queries fire on
 //! intended violations and stay silent on legitimate code.
 

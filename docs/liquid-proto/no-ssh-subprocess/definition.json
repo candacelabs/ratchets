@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The exact `subprocess.` prefix, one of five method names and an immediate opening parenthesis start an eligible span in Python source when `ssh` appears before the next closing parenthesis. The test treats `ssh` as a substring and can span newlines.",
+    "positiveExample": "subprocess.run(['ssh', host])\n",
+    "negativeExample": "subprocess.run(['ping', host])\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-ssh-subprocess/Statement.lean",
+    "declaration": "LiquidProto.NoSshSubprocess.noSshSubprocessConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-ssh-subprocess/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-ssh-subprocess",
+      "description": "Disallow subprocess.* calls that invoke ssh; use shared helpers instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "subprocess\\.(Popen|run|call|check_call|check_output)\\([^)]*ssh[^)]*\\)",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

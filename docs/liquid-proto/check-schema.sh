@@ -10,8 +10,7 @@ schema_dir=docs/liquid-proto
 csf_pkg=$1
 shift
 if [ "$#" -eq 0 ]; then
-    set -- "$schema_dir/no-global-keyword/definition.json" \
-        "$schema_dir/no-unlabeled-type-ignore/definition.json"
+    set -- "$schema_dir"/*/definition.json
 fi
 
 for definition do

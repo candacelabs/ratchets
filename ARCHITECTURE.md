@@ -68,11 +68,7 @@ src/
 │   ├── registry.rs         # Rule registry (built-in + custom)
 │   ├── regex_rule.rs       # Regex rule implementation
 │   ├── ast_rule.rs         # AST (tree-sitter) rule implementation
-│   └── builtin/            # Built-in rule definitions
-│       ├── mod.rs
-│       ├── rust.rs         # Rust-specific built-in rules
-│       ├── typescript.rs   # TypeScript-specific built-in rules
-│       └── python.rs       # Python-specific built-in rules
+│   └── builtin.rs          # Embedded checker and set registration
 ├── engine/
 │   ├── mod.rs              # Execution engine module root
 │   ├── executor.rs         # Parallel execution coordinator
@@ -85,26 +81,8 @@ src/
 │   └── jsonl.rs            # JSONL structured output
 └── lib.rs                  # Library root (for integration testing)
 
-builtin-ratchets/           # Built-in rules in language-first organization
-├── common/
-│   └── regex/
-│       ├── no-todo-comments.toml
-│       ├── no-fixme-comments.toml
-│       └── ...
-├── rust/
-│   ├── ast/
-│   │   ├── no-unwrap.toml
-│   │   ├── no-expect.toml
-│   │   └── ...
-│   └── regex/
-├── typescript/
-│   ├── ast/
-│   │   └── ...
-│   └── regex/
-└── python/
-    ├── ast/
-    │   └── ...
-    └── regex/
+docs/liquid-proto/<rule-id>/    # Liquid Proto definitions and generated checkers
+builtin-ratchets/sets/          # Built-in ratchet-set TOML
 ```
 
 ## Key Components

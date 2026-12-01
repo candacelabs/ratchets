@@ -24,7 +24,8 @@ languages = ["rust"]
 # include = ["src/**", "tests/**"]
 
 # File patterns to exclude
-exclude = ["**/tests/**"]
+# Generated matcher literals contain the syntax the checkers detect.
+exclude = ["**/tests/**", "**/docs/liquid-proto/*/checker.rs"]
 
 # Per-rule severity / region settings live under [rules]. Enable / disable
 # moved to enabled_ratchets / disabled_ratchets (ratchet-sets plan, Phase 1).

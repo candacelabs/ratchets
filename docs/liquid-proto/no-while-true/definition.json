@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report Python while statements whose direct condition node is the true literal.",
+    "positiveExample": "while True:\n    break\n",
+    "negativeExample": "while (True):\n    break\nwhile ready:\n    step()\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-while-true/Statement.lean",
+    "declaration": "LiquidProto.NoWhileTrue.noWhileTrueConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-while-true/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-while-true",
+      "description": "'while True' loops can cause infinite loops. Use explicit conditions instead",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(while_statement\n  condition: (true)) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

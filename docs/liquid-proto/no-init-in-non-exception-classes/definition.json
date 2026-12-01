@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Outside paths excluded by @python_tests, report a class for each direct function definition in its body named __init__ when the class name lacks the Exception and Error suffixes.",
+    "positiveExample": "class Service(Exception):\n    def __init__(self):\n        pass\n",
+    "negativeExample": "class ServiceError:\n    def __init__(self):\n        pass\n\nclass Service:\n    @wrap\n    def __init__(self):\n        pass\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-init-in-non-exception-classes/Statement.lean",
+    "declaration": "LiquidProto.NoInitInNonExceptionClasses.noInitInNonExceptionClassesConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-init-in-non-exception-classes/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-init-in-non-exception-classes",
+      "description": "Do not define __init__ methods in non-Exception/Error classes. Use Pydantic models instead",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(class_definition\n  name: (identifier) @class_name\n  body: (block\n    (function_definition\n      name: (identifier) @method_name\n      (#eq? @method_name \"__init__\")))) @violation\n",
+      "exclude": {
+        "pattern": "@python_tests"
+      },
+      "postFilter": "class_name_not_exception"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

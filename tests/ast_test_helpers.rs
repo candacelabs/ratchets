@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 pub fn load_rule(name: &str) -> AstRule {
-    let path = format!("builtin-ratchets/python/ast/{}.toml", name);
+    let path = format!("tests/fixtures/legacy-builtin/python/ast/{}.toml", name);
     AstRule::from_path(Path::new(&path))
         .unwrap_or_else(|e| panic!("Failed to load rule {}: {}", path, e))
 }
@@ -22,7 +22,7 @@ pub fn load_rule(name: &str) -> AstRule {
 /// `@python_tests` in `include` or `exclude`.
 #[allow(dead_code)]
 pub fn load_rule_with_python_tests(name: &str) -> AstRule {
-    let path = format!("builtin-ratchets/python/ast/{}.toml", name);
+    let path = format!("tests/fixtures/legacy-builtin/python/ast/{}.toml", name);
     let content = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("Failed to read rule {}: {}", path, e));
 

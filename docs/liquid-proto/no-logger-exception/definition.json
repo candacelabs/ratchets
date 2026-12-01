@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report the literal `logger.exception(` in Python source.",
+    "positiveExample": "logger.exception('failed')\n",
+    "negativeExample": "log_exception(error)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-logger-exception/Statement.lean",
+    "declaration": "LiquidProto.noLoggerExceptionConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-logger-exception/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-logger-exception",
+      "description": "Disallow logger.exception(); use the log_exception(e) helper instead",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "logger\\.exception\\(",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

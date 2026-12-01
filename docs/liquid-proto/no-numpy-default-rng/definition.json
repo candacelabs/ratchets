@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report `np.random.default_rng(` or `numpy.random.default_rng(` in Python source.",
+    "positiveExample": "rng = np.random.default_rng(7)\nrng = numpy.random.default_rng(8)\n",
+    "negativeExample": "rng = make_rng(7)\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-numpy-default-rng/Statement.lean",
+    "declaration": "LiquidProto.noNumpyDefaultRngConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-numpy-default-rng/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-numpy-default-rng",
+      "description": "Disallow numpy.random.default_rng(); use the project wrapper instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "(np|numpy)\\.random\\.default_rng\\(",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

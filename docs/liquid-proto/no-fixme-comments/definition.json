@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "A case-insensitive FIXME token bounded on both sides by word boundaries is eligible in any recognized source language. An underscore attaches the token to a larger identifier.",
+    "positiveExample": "# fixme repair the parser\n",
+    "negativeExample": "fixme_count = 0\n",
+    "filePath": "src/probe.rs"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-fixme-comments/Statement.lean",
+    "declaration": "LiquidProto.NoFixmeComments.noFixmeCommentsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-fixme-comments/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-fixme-comments",
+      "description": "Disallow FIXME comments in code",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "(?i)\\bFIXME\\b"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

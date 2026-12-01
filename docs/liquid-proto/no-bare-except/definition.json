@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Every except_clause with a direct block child is captured, including typed handlers with that syntax shape.",
+    "positiveExample": "try:\n    run()\nexcept:\n    recover()\n",
+    "negativeExample": "try:\n    run()\nfinally:\n    cleanup()\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-bare-except/Statement.lean",
+    "declaration": "LiquidProto.NoBareExcept.conjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-bare-except/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker capture membership was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-bare-except",
+      "description": "Disallow bare 'except:' clauses - specify exception types",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(except_clause\n  (block)) @violation\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "Regular RRSI practice and exam receipts for this checker are unavailable."
+    }
+  }
+}

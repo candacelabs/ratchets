@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report Python comment nodes whose text contains a substring matched by the case-insensitive TODO regex.",
+    "positiveExample": "# toDo: remove this branch\n",
+    "negativeExample": "message = \"# TODO: remove this branch\"\n# Done\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/python-no-todo-comments/Statement.lean",
+    "declaration": "LiquidProto.PythonNoTodoComments.pythonNoTodoCommentsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/python-no-todo-comments/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "python-no-todo-comments",
+      "description": "Disallow TODO comments in Python code",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "((comment) @violation\n (#match? @violation \"(?i)TODO\"))\n"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

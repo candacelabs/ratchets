@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "The lowercase substring `yaml` is eligible in Python source, including longer identifiers and path strings. The language filter does not select YAML files.",
+    "positiveExample": "import yaml\n",
+    "negativeExample": "import tomllib\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-yaml-usage/Statement.lean",
+    "declaration": "LiquidProto.NoYamlUsage.noYamlUsageConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-yaml-usage/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "The Lean executable returned permission denied in this sandbox. No kernel-checked proof or transcript is available."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-yaml-usage",
+      "description": "NEVER use YAML files. Use TOML for configuration instead",
+      "severity": "error"
+    },
+    "regexMatcher": {
+      "pattern": "yaml",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts for this checker were available in this sandbox."
+    }
+  }
+}

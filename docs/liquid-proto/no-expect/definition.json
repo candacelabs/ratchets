@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report a Rust call expression whose function is a field expression with the field identifier `expect`.",
+    "positiveExample": "fn f() { value.expect(\"required\"); }\n",
+    "negativeExample": "fn f() { expect(value); }\n",
+    "filePath": "src/probe.rs"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-expect/Statement.lean",
+    "declaration": "LiquidProto.noExpectConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-expect/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-expect",
+      "description": "Disallow .expect() calls - prefer explicit error handling",
+      "severity": "error"
+    },
+    "matcher": {
+      "language": "rust",
+      "query": "(call_expression\n  function: (field_expression\n    field: (field_identifier) @method)\n  (#eq? @method \"expect\")) @violation\n",
+      "exclude": {
+        "patterns": {
+          "values": [
+            "**/tests/**",
+            "**/benches/**"
+          ]
+        }
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}

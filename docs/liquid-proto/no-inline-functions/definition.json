@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Outside paths excluded by @python_tests, report a Python function definition when the closest function-or-class ancestor is a function definition.",
+    "positiveExample": "def outer():\n    if enabled:\n        @wrap\n        def inner():\n            pass\n",
+    "negativeExample": "def outer():\n    class Local:\n        def method(self):\n            pass\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-inline-functions/Statement.lean",
+    "declaration": "LiquidProto.NoInlineFunctions.noInlineFunctionsConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-inline-functions/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No checked Lean proof artifact and kernel transcript are available."
+    }
+  },
+  "checker": {
+    "engine": "tree-sitter-ast",
+    "rule": {
+      "id": "no-inline-functions",
+      "description": "Functions should not be defined inside other functions in non-test code. Extract them as top-level functions or methods",
+      "severity": "warning"
+    },
+    "matcher": {
+      "language": "python",
+      "query": "(function_definition) @violation\n",
+      "exclude": {
+        "pattern": "@python_tests"
+      },
+      "postFilter": "nested_in_function_definition"
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts are available for this checker."
+    }
+  }
+}

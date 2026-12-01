@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "probe": {
+    "conjecture": "Report the standalone word `namedtuple` followed by optional whitespace and an opening parenthesis.",
+    "positiveExample": "Point = collections.namedtuple ('Point', 'x y')\n",
+    "negativeExample": "class Point(BaseModel):\n    x: int\n    y: int\n"
+  },
+  "lean": {
+    "statement": "docs/liquid-proto/no-namedtuple-usage/Statement.lean",
+    "declaration": "LiquidProto.noNamedtupleUsageConjecture"
+  },
+  "rendition": {
+    "artifact": "docs/liquid-proto/no-namedtuple-usage/rendition.md"
+  },
+  "proof": {
+    "noEvidence": {
+      "reason": "No Lean kernel proof of checker correspondence was observed."
+    }
+  },
+  "checker": {
+    "engine": "resharp",
+    "rule": {
+      "id": "no-namedtuple-usage",
+      "description": "namedtuple is banned per style guide. Use pydantic models instead",
+      "severity": "warning"
+    },
+    "regexMatcher": {
+      "pattern": "\\bnamedtuple\\s*\\(",
+      "languages": {
+        "values": [
+          "python"
+        ]
+      }
+    }
+  },
+  "rrsi": {
+    "pending": {
+      "reason": "No regular RRSI practice and exam receipts were available for this checker."
+    }
+  }
+}
